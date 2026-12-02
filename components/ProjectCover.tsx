@@ -33,13 +33,19 @@ function Generated({ name, className }: { name: string; className?: string }) {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let cols = 0, rows = 0, img = ctx.createImageData(1, 1), t = (seed % 50) / 10, raf = 0, last = 0, seen = false, hover = false;
+    // Ripple: rings spread from an origin that eases toward the pointer. Idle, they spread from a seeded
+    // point and stay faint; on hover they strengthen, so the card answers the cursor.
+    let ox = 0.3 + (seed % 40) / 100, oy = 0.35 + (seed % 30) / 100, tx = ox, ty = oy, amp = 0.12, wave = 0;
     const size = () => {
       cols = Math.max(1, Math.ceil(cv.clientWidth / CELL)); rows = Math.max(1, Math.ceil(cv.clientHeight / CELL));
       cv.width = cols; cv.height = rows; img = ctx.createImageData(cols, rows);
     };
     const draw = () => {
+      const cx = ox * cols, cy = oy * rows, reach = Math.max(cols, rows) * 0.7;
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-        const v = field((x * CELL) / 240 + (seed % 17), (y * CELL) / 240, t, seed % 97) * 1.05 + 0.04 * (y / rows);
+        const d = Math.hypot(x - cx, (y - cy) * 1.4);
+        const ring = (0.5 + 0.5 * Math.sin(d * 0.42 - wave)) * Math.max(0, 1 - d / reach);
+        const v = field((x * CELL) / 240 + (seed % 17), (y * CELL) / 240, t, seed % 97) * 0.8 + ring * amp * 1.6 + 0.04 * (y / rows);
         const c = pal[Math.min(5, Math.max(0, Math.floor(v * 5 + BAYER[(y & 3) * 4 + (x & 3)])))];
         const i = (y * cols + x) * 4;
         img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;
@@ -51,7 +57,11 @@ function Generated({ name, className }: { name: string; className?: string }) {
       if (now - last < FRAME_MS) return;
       const dt = last ? Math.min(now - last, 200) / 1000 : 0;
       last = now;
-      t += dt * (hover ? 2.2 : 0.6); // hovering the card stirs the pattern a little faster
+      t += dt * (hover ? 1.6 : 0.5);
+      wave += dt * (hover ? 5 : 1.6);
+      const k = Math.min(1, dt * 6);
+      ox += (tx - ox) * k; oy += (ty - oy) * k;
+      amp += ((hover ? 0.5 : 0.12) - amp) * k;
       draw();
     };
     size(); draw();
@@ -65,11 +75,15 @@ function Generated({ name, className }: { name: string; className?: string }) {
     });
     io.observe(cv);
     const card = cv.closest("a");
-    const on = () => (hover = true), off = () => (hover = false);
-    card?.addEventListener("pointerenter", on); card?.addEventListener("pointerleave", off);
+    const on = () => (hover = true), off = () => { hover = false; };
+    const move = (e: PointerEvent) => {
+      const r = cv.getBoundingClientRect();
+      tx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); ty = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    };
+    card?.addEventListener("pointerenter", on); card?.addEventListener("pointerleave", off); card?.addEventListener("pointermove", move);
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
-      card?.removeEventListener("pointerenter", on); card?.removeEventListener("pointerleave", off);
+      card?.removeEventListener("pointerenter", on); card?.removeEventListener("pointerleave", off); card?.removeEventListener("pointermove", move);
     };
   }, [name]);
 
