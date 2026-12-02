@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BAYER, field, oklch } from "../lib/field";
+import { BAYER, field, oklch, type RGB } from "../lib/field";
 import type { Media } from "../lib/projects";
 
 const CELL = 8;
@@ -34,6 +34,19 @@ function Generated({ name, className }: { name: string; className?: string }) {
       ? [0.97, 0.92, 0.86, 0.8, 0.74, 0.68].map((l, i) => oklch(l, [0.02, 0.04, 0.06, 0.08, 0.1, 0.11][i], hue + i * 4))
       : [0.14, 0.26, 0.4, 0.56, 0.72, 0.88].map((l, i) => oklch(l, [0.04, 0.08, 0.12, 0.13, 0.1, 0.04][i], hue + i * 4));
     let pal = mkPal();
+    // Theme flips ease the palette over the sky's own 1.6s, so covers turn with it instead of snapping.
+    let fade = 0;
+    const fadeTo = (to: RGB[]) => {
+      cancelAnimationFrame(fade);
+      const from = pal, t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 1600), e = k * k * (3 - 2 * k);
+        pal = to.map((c, i) => c.map((v, j) => Math.round(from[i][j] + (v - from[i][j]) * e)) as RGB);
+        draw();
+        if (k < 1) fade = requestAnimationFrame(step);
+      };
+      fade = requestAnimationFrame(step);
+    };
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let cols = 0, rows = 0, img = ctx.createImageData(1, 1), t = (seed % 50) / 10, raf = 0, last = 0;
@@ -59,7 +72,7 @@ function Generated({ name, className }: { name: string; className?: string }) {
       draw();
     };
     size(); draw();
-    const theme = new MutationObserver(() => { pal = mkPal(); draw(); });
+    const theme = new MutationObserver(() => { if (still) { pal = mkPal(); draw(); } else fadeTo(mkPal()); });
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const ro = new ResizeObserver(() => { size(); draw(); });
     ro.observe(cv);
@@ -68,7 +81,7 @@ function Generated({ name, className }: { name: string; className?: string }) {
     const off = () => { cancelAnimationFrame(raf); raf = 0; };
     card?.addEventListener("pointerenter", on); card?.addEventListener("pointerleave", off);
     return () => {
-      cancelAnimationFrame(raf); ro.disconnect(); theme.disconnect();
+      cancelAnimationFrame(raf); cancelAnimationFrame(fade); ro.disconnect(); theme.disconnect();
       card?.removeEventListener("pointerenter", on); card?.removeEventListener("pointerleave", off);
     };
   }, [name]);
