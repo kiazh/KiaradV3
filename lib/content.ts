@@ -8,17 +8,17 @@ type Project = {
 
 export const projects: Project[] = [
   {
-    name: 'inkling-500k',
-    blurb: 'a Rust + Vulkan engine running 500K-token inference on one consumer GPU',
-    description: "A from-scratch Rust + Vulkan inference engine for Inkling 2 Mini (26B MoE, 128 experts) built to answer questions about a half-million-token document on a single RX 6700 with 10 GB of VRAM. It prefills 500,000 tokens in 152 minutes through a 48-visit chunked loop, decodes at ~13 tok/s with GPU-side top-8 routing and a hot-expert bank, and keeps the 500K KV cache in 2.6 GB. The forward pass matches llama.cpp token-for-token on the same weights, and the repo documents every measurement, including the one-line bug where K and V were built from the wrong state on 20 of 48 visits.",
-    github: 'https://github.com/kiazh/inkling-500k',
-    year: '2026',
-  },
-  {
     name: 'Machina',
     blurb: 'a self-hosted multi-agent AI harness',
     description: "A self-hosted AI agent harness that runs in the terminal. The idea it's built on: a harness is a state-management system, not a prompt-engineering one. So context is a budgeted projection rebuilt per request, memory is extracted and scored to survive restarts, and every tool call binds approval to a digest of the exact action. It routes work across whatever models your accounts can reach, delegates to agents in parallel, and runs as a terminal UI, CLI, HTTP API and MCP server off your own PostgreSQL.",
     github: 'https://github.com/kiazh/Machina-Harness',
+    year: '2026',
+  },
+  {
+    name: 'inkling-500k',
+    blurb: 'a Rust + Vulkan engine running 500K-token inference on one consumer GPU',
+    description: "A from-scratch Rust + Vulkan inference engine for Inkling 2 Mini (26B MoE, 128 experts) built to answer questions about a half-million-token document on a single RX 6700 with 10 GB of VRAM. It prefills 500,000 tokens in 152 minutes through a 48-visit chunked loop, decodes at ~13 tok/s with GPU-side top-8 routing and a hot-expert bank, and keeps the 500K KV cache in 2.6 GB. The forward pass matches llama.cpp token-for-token on the same weights, and the repo documents every measurement, including the one-line bug where K and V were built from the wrong state on 20 of 48 visits.",
+    github: 'https://github.com/kiazh/inkling-500k',
     year: '2026',
   },
   {

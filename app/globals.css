@@ -114,12 +114,7 @@ h2 { font-family: var(--mono); font-size: 0.8125rem; font-weight: 400; color: va
 .card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .cover { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; image-rendering: pixelated; background: var(--bg); transition: filter 0.3s var(--ease); }
 .card:hover .cover { filter: brightness(1.18); }
-.card { overflow: hidden; }
-.card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0 5px, color-mix(in oklch, var(--accent) 14%, transparent) 5px 6px); opacity: 0; clip-path: inset(0 0 100% 0); transition: opacity 0.3s var(--ease); }
-.card:hover::after { opacity: 1; animation: scan 0.7s steps(10) forwards; }
-@keyframes scan { to { clip-path: inset(0 0 0 0); } }
-@media (prefers-reduced-motion: no-preference) { .featured .card { animation: pop 0.6s steps(6) both; } .featured .card:nth-child(2) { animation-delay: 0.1s; } .featured .card:nth-child(3) { animation-delay: 0.2s; } }
-@keyframes pop { from { opacity: 0; translate: 0 8px; } }
+
 img.cover, img.hero-cover { image-rendering: auto; object-position: left top; } /* real screenshots: smooth, and keep the top-left (where UIs start) in frame */
 .featured .card:first-child { grid-column: 1 / -1; } /* the lead project gets the full width */
 .featured .card:first-child .cover { aspect-ratio: 2 / 1; }
