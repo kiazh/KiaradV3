@@ -102,8 +102,8 @@ export const tabs: Tab[] = ['anime', 'physics', 'games', 'goals']
 export const currently: { label: string; value: string; href?: string }[] = [
   {
     label: 'job',
-    value: 'ML research @ UofT',
-    href: 'https://cadipt.mie.utoronto.ca/'
+    value: 'AI/ML Eng @ NRC',
+    href: 'https://nrc.canada.ca/en/research-development/research-collaboration/research-centres/aerospace-research-centre'
   },
   {
     label: 'building',

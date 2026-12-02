@@ -7,7 +7,7 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   title: "Kiarad",
-  description: "Kiarad: Math-Phys @ UWaterloo, ML research @ UofT. Projects, what I'm into, and how to reach me.",
+  description: "Kiarad: Math-Phys @ UWaterloo, AI/ML Eng @ NRC. Projects, what I'm into, and how to reach me.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#1c2b4c", colorScheme: "dark light" };

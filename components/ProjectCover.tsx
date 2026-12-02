@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BAYER, field, oklch } from "../lib/field";
+import { BAYER, oklch } from "../lib/field";
 import type { Media } from "../lib/projects";
 
 const CELL = 8;
-const HUES = [250, 200, 165, 300, 25, 85];
+const HUES = [250, 235, 262, 222, 275, 210]; // blues only, to match the sky
 
 // A real image when the project has one; otherwise a pixel cover generated from the project's name,
-// in the same dithered language as the sky, drifting slowly like the clouds. Same box either way,
+// in the same dithered blues as the sky, as slow waves that move only while the card is hovered. Same box either way,
 // so nothing shifts when an image is added (set `cover` in lib/projects.ts).
 export function ProjectCover({ name, cover, className }: { name: string; cover?: Media; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
@@ -32,6 +32,7 @@ function Generated({ name, className }: { name: string; className?: string }) {
     const pal = [0.14, 0.26, 0.4, 0.56, 0.72, 0.88].map((l, i) => oklch(l, [0.04, 0.08, 0.12, 0.13, 0.1, 0.04][i], hue + i * 4));
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const ph = seed % 7;
     let cols = 0, rows = 0, img = ctx.createImageData(1, 1), t = (seed % 50) / 10, raf = 0, last = 0;
     const size = () => {
       cols = Math.max(1, Math.ceil(cv.clientWidth / CELL)); rows = Math.max(1, Math.ceil(cv.clientHeight / CELL));
@@ -39,7 +40,7 @@ function Generated({ name, className }: { name: string; className?: string }) {
     };
     const draw = () => {
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-        const v = field((x * CELL) / 240 + (seed % 17), (y * CELL) / 240, t, seed % 97) * 1.05 + 0.04 * (y / rows);
+        const v = 0.5 + 0.2 * Math.sin(x * 0.11 + t + ph) + 0.2 * Math.sin(y * 0.2 - t * 0.7 + x * 0.04) + 0.12 * (y / rows - 0.5);
         const c = pal[Math.min(5, Math.max(0, Math.floor(v * 5 + BAYER[(y & 3) * 4 + (x & 3)])))];
         const i = (y * cols + x) * 4;
         img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;
@@ -51,7 +52,7 @@ function Generated({ name, className }: { name: string; className?: string }) {
       if (now - last < FRAME_MS) return;
       const dt = last ? Math.min(now - last, 200) / 1000 : 0;
       last = now;
-      t += dt * 1.2;
+      t += dt * 2;
       draw();
     };
     size(); draw();
